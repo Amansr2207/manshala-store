@@ -56,7 +56,7 @@ export default function HomePage({
           <div className="lg:col-span-7">
             <div className="aspect-video lg:aspect-auto lg:h-full min-h-75 rounded-2xl overflow-hidden bg-stone-200 border border-stone-200/70">
               <ProductImage
-                src="https://github.com/Amansr2207/manshala-store/blob/main/public/images/hero_manshala_modern_1795859543067.jpg"
+                src="public/images/hero-manshala.jpg"
                 alt="MANSHALA sunlit concept store interior"
                 className="w-full h-full object-cover"
               />
