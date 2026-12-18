@@ -21,7 +21,7 @@ export interface Product {
   id: string;
   name: string;
   brand: string;
-  category: string;
+  category: Exclude<ProductCategory, 'All'>;
   categoryId?: string;
   price: number;
   discountPrice?: number;
