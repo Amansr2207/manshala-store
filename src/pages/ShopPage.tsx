@@ -18,6 +18,7 @@ const CATEGORIES: ProductCategory[] = [
   'Apparel',
   'Accessories',
   'Electronics',
+  'Keychain',
 ];
 
 export default function ShopPage({
