@@ -5,7 +5,8 @@ export type ProductCategory =
   | 'Lighting'
   | 'Apparel'
   | 'Accessories'
-  | 'Electronics';
+  | 'Electronics'
+  | 'Keychain';
 
 export type ProductStatus = 'published' | 'draft';
 
