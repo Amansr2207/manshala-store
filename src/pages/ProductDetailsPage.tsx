@@ -1,5 +1,13 @@
 import { useState } from 'react';
-import { ArrowLeft, Heart, Minus, Plus, Check } from 'lucide-react';
+import {
+  ArrowLeft,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  Minus,
+  Plus,
+} from 'lucide-react';
 import type { Product } from '../types/product';
 import ProductImage from '../components/common/ProductImage';
 import { getDynamicPricing } from '../utils/pricing';
@@ -24,6 +32,14 @@ export default function ProductDetailsPage({
   onAddToCart,
   onToggleWishlist,
 }: ProductDetailsPageProps) {
+  const galleryImages =
+    product.images && product.images.length > 0
+      ? product.images
+      : product.image
+        ? [product.image]
+        : [];
+
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [selectedSize, setSelectedSize] = useState<string | undefined>(
     product.sizes?.[0]
@@ -34,13 +50,25 @@ export default function ProductDetailsPage({
   const [justAdded, setJustAdded] = useState(false);
 
   const pricing = getDynamicPricing(product, quantity, selectedSize);
-const activePrice = pricing.unitPrice;
-const hasDiscount = pricing.hasDiscount;
+  const activePrice = pricing.unitPrice;
+  const hasDiscount = pricing.hasDiscount;
 
   const handleAdd = () => {
     onAddToCart(product, quantity, selectedSize, selectedColor);
     setJustAdded(true);
     setTimeout(() => setJustAdded(false), 1800);
+  };
+
+  const handlePrevImage = () => {
+    setActiveImageIndex((prev) =>
+      prev === 0 ? galleryImages.length - 1 : prev - 1
+    );
+  };
+
+  const handleNextImage = () => {
+    setActiveImageIndex((prev) =>
+      prev === galleryImages.length - 1 ? 0 : prev + 1
+    );
   };
 
   return (
@@ -55,16 +83,62 @@ const hasDiscount = pricing.hasDiscount;
       </button>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-        <div className="lg:col-span-7 lg:sticky lg:top-24">
-          <div className="aspect-4/3 w-full rounded-2xl overflow-hidden bg-stone-100 border border-stone-200/80">
+        {/* Left: Sticky Multi-Image Gallery */}
+        <div className="lg:col-span-7 lg:sticky lg:top-24 space-y-4">
+          <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-stone-100 border border-stone-200/80">
             <ProductImage
-              src={product.image}
-              alt={product.name}
+              src={galleryImages[activeImageIndex] ?? ''}
+              alt={`${product.name} photo ${activeImageIndex + 1}`}
               className="w-full h-full object-cover"
             />
+
+            {galleryImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={handlePrevImage}
+                  aria-label="Previous photo"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 text-stone-800 shadow-sm hover:bg-white cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextImage}
+                  aria-label="Next photo"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 text-stone-800 shadow-sm hover:bg-white cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </>
+            )}
           </div>
+
+          {galleryImages.length > 1 && (
+            <div className="grid grid-cols-4 sm:grid-cols-5 gap-3">
+              {galleryImages.map((imgUrl, index) => (
+                <button
+                  key={`${imgUrl}-${index}`}
+                  type="button"
+                  onClick={() => setActiveImageIndex(index)}
+                  className={`aspect-[4/3] rounded-xl overflow-hidden border-2 transition-all cursor-pointer bg-stone-100 ${
+                    activeImageIndex === index
+                      ? 'border-stone-900'
+                      : 'border-transparent opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <ProductImage
+                    src={imgUrl}
+                    alt={`${product.name} thumbnail ${index + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-      </div>
+
+        {/* Right: Purchase Box */}
         <div className="lg:col-span-5 space-y-6 bg-white border border-stone-200/80 rounded-2xl p-6 sm:p-8">
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-xs text-stone-500">
@@ -82,25 +156,27 @@ const hasDiscount = pricing.hasDiscount;
             </h1>
 
             <div className="flex items-baseline gap-3 pt-1 tabular-nums">
-           <span className="text-2xl font-semibold text-stone-900">
-             ₹{activePrice.toLocaleString('en-IN')}
-           </span>
-           {hasDiscount && (
-             <span className="text-base text-stone-400 line-through">
-               ₹{pricing.basePrice.toLocaleString('en-IN')}
-             </span>
-           )}
-         </div>
-         {pricing.bulkApplied ? (
-           <p className="text-xs font-medium text-emerald-700">
-             {pricing.bulkPercentOff}% bulk savings applied ({quantity} items · Total ₹
-             {pricing.totalPrice.toLocaleString('en-IN')})
-           </p>
-         ) : product.bulkDiscount ? (
-           <p className="text-xs text-stone-500">
-             Buy {product.bulkDiscount.minQty}+ to get {product.bulkDiscount.percentOff}% off
-           </p>
-         ) : null}
+              <span className="text-2xl font-semibold text-stone-900">
+                ₹{activePrice.toLocaleString('en-IN')}
+              </span>
+              {hasDiscount && (
+                <span className="text-base text-stone-400 line-through">
+                  ₹{pricing.basePrice.toLocaleString('en-IN')}
+                </span>
+              )}
+            </div>
+            {pricing.bulkApplied ? (
+              <p className="text-xs font-medium text-emerald-700">
+                {pricing.bulkPercentOff}% bulk savings applied ({quantity} items ·
+                Total ₹{pricing.totalPrice.toLocaleString('en-IN')})
+              </p>
+            ) : product.bulkDiscount ? (
+              <p className="text-xs text-stone-500">
+                Buy {product.bulkDiscount.minQty}+ to get{' '}
+                {product.bulkDiscount.percentOff}% off
+              </p>
+            ) : null}
+          </div>
 
           <p className="text-sm text-stone-600 leading-relaxed border-t border-stone-100 pt-5">
             {product.description}
@@ -117,7 +193,7 @@ const hasDiscount = pricing.hasDiscount;
                     key={size}
                     type="button"
                     onClick={() => setSelectedSize(size)}
-                    className={`min-w-11 px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                    className={`min-w-[44px] px-3.5 py-2 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                       selectedSize === size
                         ? 'bg-stone-900 text-white border-stone-900'
                         : 'bg-white text-stone-700 border-stone-200 hover:border-stone-400'
@@ -209,12 +285,14 @@ const hasDiscount = pricing.hasDiscount;
               <Heart
                 className={`w-4 h-4 ${isWishlisted ? 'fill-rose-600 text-rose-600' : ''}`}
               />
-              <span>{isWishlisted ? 'Saved in Wishlist' : 'Save to Wishlist'}</span>
+              <span>
+                {isWishlisted ? 'Saved in Wishlist' : 'Save to Wishlist'}
+              </span>
             </button>
           </div>
 
           <p className="text-xs text-stone-500 pt-2 border-t border-stone-100">
-            Free delivery across India on orders over ₹999!
+            Free standard shipping and Cash on Delivery eligible.
           </p>
         </div>
       </div>
