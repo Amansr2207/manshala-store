@@ -1,5 +1,5 @@
 
-export type ProductCategory =
+export type ProductCategory = string;
   | 'All'
   | 'Home Decor'
   | 'Lighting'
@@ -7,7 +7,7 @@ export type ProductCategory =
   | 'Accessories'
   | 'Electronics'
   | 'Keychain'
-  | 'Gadget';;
+  | 'Gadget';
 
 export type ProductStatus = 'published' | 'draft';
 
@@ -21,7 +21,7 @@ export interface Product {
   id: string;
   name: string;
   brand: string;
-  category: Exclude<ProductCategory, 'All'>;
+  category: string;
   categoryId?: string;
   price: number;
   discountPrice?: number;
